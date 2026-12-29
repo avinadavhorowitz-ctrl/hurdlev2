@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <title>Hurdle - Admin Panel</title>
+    <style>
+        body {
+            background-color: salmon;
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            color: black;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .btn {
+            background-color: black;
+            color: salmon;
+            border: none;
+            padding: 8px 14px;
+            cursor: pointer;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        .panel {
+            background-color: #ffe4de;
+            border: 2px solid black;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 6px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        th, td {
+            border: 1px solid black;
+            padding: 8px;
+            text-align: left;
+        }
+        input, select {
+            padding: 8px;
+            border: 2px solid black;
+            margin-right: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Hurdle Admin Panel</h1>
+        <div>
+            <a href="/" class="btn">Play Game</a>
+            <button class="btn" onclick="logout()">Logout</button>
+        </div>
+    </div>
+
+    <div class="panel">
+        <h2>Player Approvals</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Username</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="users-tbody"></tbody>
+        </table>
+    </div>
+
+    <div class="panel">
+        <h2>Modify Wordlists</h2>
+        <div>
+            <input type="text" id="new-word" maxlength="5" placeholder="5-letter word" />
+            <select id="list-type">
+                <option value="options">options (secret words)</option>
+                <option value="guesses">guesses (valid guesses)</option>
+            </select>
+            <button class="btn" onclick="addWord()">Add Word</button>
+            <button class="btn" onclick="deleteWord()">Remove Word</button>
+        </div>
+        <p id="word-msg" style="font-weight:bold;"></p>
+        <p>Current counts: <span id="word-counts">Loading...</span></p>
+    </div>
+
+    <script>
+        async function loadUsers() {
+            const res = await fetch("/api/admin/users");
+            const users = await res.json();
+            const tbody = document.getElementById("users-tbody");
+            tbody.innerHTML = "";
+            users.forEach(u => {
+                const tr = document.createElement("tr");
+                tr.innerHTML = `
+                    <td>${u.username}</td>
+                    <td>${u.is_admin ? "Admin" : "Player"}</td>
+                    <td>${u.is_approved ? "Approved" : "Pending"}</td>
+                    <td>
+                        ${u.is_admin ? "-" : `
+                            <button class="btn" onclick="setApproval(${u.id}, ${!u.is_approved})">
+                                ${u.is_approved ? "Revoke" : "Approve"}
+                            </button>
+                            <button class="btn" onclick="deleteUser(${u.id})">Delete</button>
+                        `}
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        async function setApproval(id, isApproved) {
+            await fetch(`/api/admin/users/${id}/approve`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ is_approved: isApproved })
+            });
+            loadUsers();
+        }
+
+        async function deleteUser(id) {
+            if (!confirm("Delete this user?")) return;
+            await fetch(`/api/admin/users/${id}`, { method: "DELETE" });
+            loadUsers();
+        }
+
+        async function loadWordCounts() {
+            const res = await fetch("/api/words");
+            const data = await res.json();
+            document.getElementById("word-counts").innerText =
+                `options: ${data.options.length} words | guesses: ${data.guesses.length} words`;
+        }
+
+        async function addWord() {
+            const word = document.getElementById("new-word").value.trim().toLowerCase();
+            const list_type = document.getElementById("list-type").value;
+            const res = await fetch("/api/admin/words", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ word, list_type })
+            });
+            const data = await res.json();
+            document.getElementById("word-msg").innerText = data.message || data.error;
+            loadWordCounts();
+        }
+
+        async function deleteWord() {
+            const word = document.getElementById("new-word").value.trim().toLowerCase();
+            const list_type = document.getElementById("list-type").value;
+            const res = await fetch("/api/admin/words", {
+                method: "DELETE",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ word, list_type })
+            });
+            const data = await res.json();
+            document.getElementById("word-msg").innerText = data.message || data.error;
+            loadWordCounts();
+        }
+
+        async function logout() {
+            await fetch("/api/logout", { method: "POST" });
+            window.location.href = "/login";
+        }
+
+        loadUsers();
+        loadWordCounts();
+    </script>
+</body>
+</html>
