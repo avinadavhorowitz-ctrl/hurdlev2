@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <title>The Hurdle (Wordle With Hints)</title>
+    <style>
+        td, input, .submit {
+            width: 50px;
+            height: 50px;
+            font-size: 25px;
+        }
+        table {
+            border-collapse: collapse;
+        }
+        td {
+            border: groove;
+            border-color: black;
+        }
+        .submit { font-size: 16px; }
+        .keyboard { visibility: hidden; }
+        * {
+            color: black;
+            background-color: salmon;
+            border-color: black;
+            text-align: center;
+        }
+        #word {
+            width: 150px;
+            height: 25px;
+            font-size: 15px;
+        }
+        #letterlist {
+            position: relative;
+            left: 30%;
+            width: 600px;
+        }
+        .line2 { position: absolute; left: 4.5%; top: 95%; }
+        .line3 { position: absolute; left: 13.7%; top: 190%; }
+        .instructions {
+            position: absolute;
+            top: 0;
+            left: -250px;
+            width: 250px;
+            height: 100%;
+            transition: left 0.3s ease-in-out;
+            background-color: black;
+            color: salmon;
+            z-index: 10;
+        }
+        .instructions.open { left: 0; }
+        .howtoplay { position: absolute; top: 5px; left: 10px; cursor: pointer; }
+        .topbar {
+            position: absolute;
+            top: 5px;
+            right: 10px;
+            font-size: 14px;
+        }
+        .topbar button, .topbar a {
+            background-color: black;
+            color: salmon;
+            padding: 5px 10px;
+            border: none;
+            text-decoration: none;
+            cursor: pointer;
+            margin-left: 5px;
+            font-size: 13px;
+        }
+        .text { background-color: black; color: salmon; }
+        .exit { position: absolute; right: 0; cursor: pointer; }
+        #input { align-self: center; justify-self: center; }
+    </style>
+</head>
+<body>
+    <div class="topbar">
+        <span>Logged in as <strong>{{ username }}</strong></span>
+        {% if is_admin %}
+        <a href="/admin">Admin Panel</a>
+        {% endif %}
+        <button onclick="logout()">Logout</button>
+    </div>
+
+    <div id="input">
+        <button class="howtoplay" onclick="Openmenu();"> how to play </button>
+        <div id="menu" class="instructions">
+            <button class="exit" onclick="Closemenu();"><strong>X</strong></button>
+            <h2 class="text">how to play:</h2>
+            <p class="text">
+                In this version of the Wordle, one person inputs a 5 letter word, and the other player has to guess the word. The player guessing the word has 6 attempts to guess it. For every word that is entered, the letters will change color. If the letter is <span style="color: green; background-color: black">GREEN</span> that means that you guessed the correct letter in the correct place; if the letter is <span style="color: orange; background-color: black">ORANGE</span> then the letter(s) appears in the word but in a different place; additionally, if the letter is <span style="color:purple; background-color:black;">PURPLE</span> that means that the letter does appear in the word, but only the amount of times that the letter is in orange or green; lastly, if the letter is <span style="color:red; background-color:black">RED</span>, that letter does not appear in the word at all. <br /> Good luck, and have fun!
+            </p>
+        </div>
+
+        <br />
+        <h1>Welcome To The Hurdle (The Wordle With Hints)</h1>
+        <br /><br />
+
+        <label for="word"> Please input your 5 letter word here and press enter: </label>
+        <input type="text" id="word" maxlength="5" onkeydown="GetSecret(event)" disabled />
+        <p id="loading-status">Loading wordlists from database...</p>
+    </div>
+
+    <br />
+
+    <div id="letterlist" class="keyboard">
+        <table>
+            <tr class="line1">
+                <td id="q">Q</td><td id="w">W</td><td id="e">E</td><td id="r">R</td><td id="t">T</td>
+                <td id="y">Y</td><td id="u">U</td><td id="i">I</td><td id="o">O</td><td id="p">P</td>
+            </tr>
+            <tr class="line2">
+                <td id="a">A</td><td id="s">S</td><td id="d">D</td><td id="f">F</td><td id="g">G</td>
+                <td id="h">H</td><td id="j">J</td><td id="k">K</td><td id="l">L</td>
+            </tr>
+            <tr class="line3">
+                <td id="z">Z</td><td id="x">X</td><td id="c">C</td><td id="v">V</td><td id="b">B</td>
+                <td id="n">N</td><td id="m">M</td>
+            </tr>
+        </table>
+    </div>
+
+    <script src="/static/Script1.js"></script>
+</body>
+</html>
